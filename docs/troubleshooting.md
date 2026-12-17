@@ -121,3 +121,22 @@ GEMINI_API_KEY 설정 완료
 ```text
 HTTP 200
 ```
+
+## 5. 재시작 뒤 별도 작업 환경에서 SSH 연결 차단
+
+재시작 전후의 페이지를 추가로 대조하려고 SSH를 시도했다. 새 공인 IP는 과제 규칙에 따라 체크리스트에만 적고 아래 오류에서는 주소 부분만 가렸다.
+
+```text
+ssh: connect to host [재시작 후 공인 IPv4] port 22: Permission denied
+```
+
+**조치와 결과**　AWS 콘솔에서 인스턴스가 실행 중이고 TCP 22의 출처가 기존 PC 공인 주소 한 개로 제한된 것을 재확인했다. 접속 범위를 넓히지 않았다. 연결이 거부된 구체적인 원인은 확정하지 못했다. 재시작한 서버의 디스크와 네트워크 정보는 AWS 콘솔에서 대조했다.
+
+## 6. Windows 다운로드 폴더의 개인 키 삭제 권한
+
+```text
+Remove-Item -LiteralPath $Key
+Access to the path 'C:\Users\fiea60681950.GNIA\Downloads\codyssey-lab-key.pem' is denied.
+```
+
+**조치와 결과**　자동화 작업 환경에서 다운로드 폴더의 해당 파일을 직접 지울 수 없었다. PC에서 해당 파일만 정리하도록 안내하고 실제 경로를 다시 조회했다. 현재 경로에 파일이 남아 있어 삭제 완료로 처리하지 않았다.
