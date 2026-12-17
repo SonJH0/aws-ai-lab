@@ -8,6 +8,7 @@
 |---|---|---|---|---|
 | EC2 | i-06d42a7760277bf92 | 16:09:56 | 실행 상태부터 시간에 비례, 중지 중 컴퓨팅 비용 없음 | 종료됨 |
 | 키페어 | codyssey-lab-key · key-006a77415dd4e6455 | 16:05:12.149 | 등록 자체 무료 | 재조회 0개 |
+| PC 개인 키 | `Downloads\codyssey-lab-key.pem` | 해당 없음 | 로컬 파일 · AWS 요금 없음 | 삭제 확인 · `False`, 같은 이름의 파일 0개 |
 | EBS gp3 8GiB | vol-00d28343329324b79 | 16:09:56.949 | 용량 확보부터 삭제까지, 중지 중에도 발생 | 종료 시 삭제 · 리전 내 0개 |
 | 보안 그룹 | sg-088a0f592e832e8b0 · launch-wizard-1 | 16:09:54 | 규칙 자체 무료 | 삭제 · 기본 그룹만 남음 |
 | 공인 IPv4 | 54.180.113.123 | 해당 없음 | 할당부터 반환까지 시간당 0.005달러 | 종료 후 연결 해제 |
@@ -43,7 +44,7 @@ default
 
 ### PC에서 개인 키 재조회
 
-Windows 다운로드 폴더에서 삭제 요청이 거부돼 원래 위치에 파일이 남아 있다. AWS 키페어 삭제와 PC 파일 삭제는 별도 작업이다.
+본인에게 해당 파일의 삭제 권한만 추가해 지웠다. [삭제 명령과 출력](troubleshooting.md)을 기록하고 2026년 12월 17일 17:03:43(KST)에 다운로드 폴더에서 원래 경로와 같은 이름의 복사본을 다시 조회했다.
 
 ```powershell
 Test-Path -LiteralPath "$HOME\Downloads\codyssey-lab-key.pem"
@@ -51,8 +52,8 @@ Test-Path -LiteralPath "$HOME\Downloads\codyssey-lab-key.pem"
 ```
 
 ```text
-True
-1
+False
+0
 ```
 
 ## CloudTrail 이벤트

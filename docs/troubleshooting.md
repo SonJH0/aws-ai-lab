@@ -132,11 +132,60 @@ ssh: connect to host [재시작 후 공인 IPv4] port 22: Permission denied
 
 **조치와 결과**　AWS 콘솔에서 인스턴스가 실행 중이고 TCP 22의 출처가 기존 PC 공인 주소 한 개로 제한된 것을 재확인했다. 접속 범위를 넓히지 않았다. 연결이 거부된 구체적인 원인은 확정하지 못했다. 재시작한 서버의 디스크와 네트워크 정보는 AWS 콘솔에서 대조했다.
 
-## 6. Windows 다운로드 폴더의 개인 키 삭제 권한
+## 6. 개인 키 파일을 삭제할 때 ‘액세스가 거부되었습니다’가 나온 이유
+
+AWS에서 키페어를 삭제한 뒤에도 Windows 다운로드 폴더에 개인 키 파일이 남아 있었다. 자동화 환경의 첫 삭제 시도에서 다음 오류가 나왔다.
 
 ```text
 Remove-Item -LiteralPath $Key
 Access to the path 'C:\Users\fiea60681950.GNIA\Downloads\codyssey-lab-key.pem' is denied.
 ```
 
-**조치와 결과**　자동화 작업 환경에서 다운로드 폴더의 해당 파일을 직접 지울 수 없었다. PC에서 해당 파일만 정리하도록 안내하고 실제 경로를 다시 조회했다. 현재 경로에 파일이 남아 있어 삭제 완료로 처리하지 않았다.
+PC의 Windows PowerShell에서 직접 실행한 명령과 오류 원문이다. 화면 너비에 따라 나뉜 줄은 이어 적었다.
+
+```powershell
+$Key = Join-Path $HOME 'Downloads\codyssey-lab-key.pem'
+if (Test-Path -LiteralPath $Key) { Remove-Item -LiteralPath $Key -Force }
+```
+
+```text
+Remove-Item : C:\Users\fiea60681950.GNIA\Downloads\codyssey-lab-key.pem 항목을 제거할 수 없습니다. 경로에 대한 액세스가 거부되었습니다.
+위치 줄:1 문자:36
++ ... st-Path -LiteralPath $Key) { Remove-Item -LiteralPath $Key -Force }
++                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidArgument: (C:\Users\fiea60...ey-lab-key.pem:FileInfo) [Remove-Item], ArgumentException
+    + FullyQualifiedErrorId : RemoveFileSystemItemArgumentError,Microsoft.PowerShell.Commands.RemoveItemCommand
+```
+
+**원인**　접속 전 보안을 위해 상속을 끄고 파일을 본인만 읽을 수 있게 설정했다. 파일의 권한 목록에는 본인의 읽기 권한 `(R)`만 있었다. `-Force`를 붙여도 Windows의 접근 권한 제한은 우회할 수 없다.
+
+```text
+icacls.exe $Key
+C:\Users\fiea60681950.GNIA\Downloads\codyssey-lab-key.pem GNIA\fiea60681950:(R)
+```
+
+**조치**　다운로드 폴더의 권한은 그대로 두고 이 파일 하나에만 본인의 삭제 권한 `D`를 추가했다. 이어서 파일을 지우고 같은 경로를 다시 검사했다.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Key = Join-Path $HOME 'Downloads\codyssey-lab-key.pem'
+    if (Test-Path -LiteralPath $Key -PathType Leaf) {
+        $Me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+        icacls.exe $Key /grant "${Me}:D"
+        if ($LASTEXITCODE -ne 0) { throw '삭제 권한 설정 실패' }
+        Remove-Item -LiteralPath $Key
+    }
+    Test-Path -LiteralPath $Key
+}
+```
+
+```text
+처리된 파일: C:\Users\fiea60681950.GNIA\Downloads\codyssey-lab-key.pem
+1 파일을 처리했으며 0 파일은 처리하지 못했습니다.
+False
+```
+
+**결과**　처리 실패가 0개였고 `Test-Path`가 `False`를 반환했다. [체크리스트](cleanup-checklist.md)에서 같은 이름으로 받은 복사본도 0개임을 확인했다.
+
+참고 자료 · [Microsoft의 icacls 권한 목록](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls) · [PowerShell Remove-Item의 Force 옵션](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/remove-item#-force)
