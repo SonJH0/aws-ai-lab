@@ -2,6 +2,20 @@
 
 서울에 있는 컴퓨터 한 대를 인터넷으로 빌렸다. Windows에서 그 컴퓨터에 접속해 직접 만든 웹페이지를 열고, 같은 컴퓨터에서 Gemini에 질문을 보냈다. 두 요청 모두 성공했다. **웹페이지는 서버 안에서만 확인했고, AI에는 공개해도 되는 질문 한 문장만 보냈다.**
 
+## 제출 자료
+
+**필수 문서**　[실행 기록](docs/run-log.md) · [자원 정리 체크리스트](docs/cleanup-checklist.md) · [오류와 해결 과정](docs/troubleshooting.md)
+
+| 실습 | 사용한 파일 | 확인할 결과 |
+|---|---|---|
+| 웹 서버 | [직접 만든 HTML](web/codyssey.html) | [Nginx 응답](evidence/nginx-response.txt)에서 `200 OK`와 HTML 본문을 확인할 수 있다. |
+| AI 호출 | [서버에서 실행한 스크립트](scripts/request.sh) · [요청 JSON](evidence/gemini-request.json) | [응답 JSON](evidence/gemini-response.json)에 한국어 답변과 토큰 사용량이 있다. 응답 ID와 서명은 생략했다. |
+
+**서버를 다시 만들지 않고 확인하는 방법**  
+저장소를 내려받아 압축을 풀고 `web/codyssey.html`을 브라우저로 열면 ‘나의 첫 클라우드 서버’가 보인다. 저장소 최상위 폴더에서 Windows는 `py -3 scripts/verify.py`, macOS와 Linux는 `python3 scripts/verify.py`를 실행하면 [검증 프로그램](scripts/verify.py)이 저장된 파일과 실행 기록을 비교한다. AWS 접속과 API 키는 필요 없다.
+
+실습용 EC2는 종료했고 Gemini 키도 폐기했다. `request.sh`는 당시 서버 이름을 확인한 뒤 실행하므로 원본 코드 열람용으로 남겼다. 실행 기록의 공인 주소로 재접속하지 않는다.
+
 | 확인할 내용 | 결과 | 자세한 기록 |
 |---|---|---|
 | 누가 어디에서 작업했나 | IAM 사용자 `codyssey-lab` · 서울 `ap-northeast-2` | [로그인부터 실행까지](docs/run-log.md) |

@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+Server: nginx/1.28.3 (Ubuntu)
+Date: Thu, 17 Dec 2026 07:25:50 GMT
+Content-Type: text/html
+Content-Length: 125
+Last-Modified: Thu, 17 Dec 2026 07:25:49 GMT
+Connection: keep-alive
+ETag: "6b238e7d-7d"
+Accept-Ranges: bytes
+
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>EC2 실습</title><h1>나의 첫 클라우드 서버</h1></html>
